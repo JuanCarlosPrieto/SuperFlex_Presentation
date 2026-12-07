@@ -39,3 +39,13 @@
 # LaTeX build directory
 build/
 out/
+
+# Python, Jupyter, and local configuration
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.env
+.env.*
+.DS_Store

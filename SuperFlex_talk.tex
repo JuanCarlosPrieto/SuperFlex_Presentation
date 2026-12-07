@@ -1,17 +1,20 @@
+\ifdefined\SuperFlexNotes
+  \PassOptionsToPackage{pdfpagelabels=false}{hyperref}
+\fi
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern,amsmath,amssymb,mathtools,bm,booktabs,multicol,graphicx,tikz,xcolor,colortbl}
-\usepackage{microtype}
+\usepackage{lmodern,amsmath,amssymb,mathtools,bm,booktabs,graphicx,tikz,xcolor,colortbl}
+\usepackage[nopatch=footnote]{microtype}
 \pdfstringdefDisableCommands{\let\translate\relax}
-\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
 \definecolor{paper}{HTML}{FBFAF7}
 \definecolor{ink}{HTML}{282A2B}
 \definecolor{muted}{HTML}{666965}
 \definecolor{accent}{HTML}{945E49}
 \definecolor{rulecolor}{HTML}{DCD9D1}
-\definecolor{soft}{HTML}{F1EFE9}
 \definecolor{pale}{HTML}{EEE8DF}
+\definecolor{tapercolor}{HTML}{246D65}
+\definecolor{bendcolor}{HTML}{654C87}
 \setbeamercolor{background canvas}{bg=paper}
 \setbeamercolor{normal text}{fg=ink,bg=paper}
 \setbeamercolor{frametitle}{fg=ink,bg=paper}
@@ -20,91 +23,639 @@
 \setbeamercolor{alerted text}{fg=accent}
 \setbeamercolor{block title}{fg=accent,bg=paper}
 \setbeamercolor{block body}{fg=ink,bg=paper}
-\setbeamercolor{block title example}{fg=ink,bg=paper}
-\setbeamercolor{block body example}{fg=ink,bg=paper}
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
-\setbeamerfont{title}{size=\LARGE,series=\bfseries}
 \setbeamerfont{block title}{series=\bfseries,size=\normalsize}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{headline}{}
 \setbeamertemplate{blocks}[default]
 \setbeamertemplate{itemize item}{\raisebox{.22ex}{\tikz\fill[accent] (0,0) circle(1.25pt);}}
-\setbeamertemplate{itemize subitem}{\raisebox{.22ex}{\tikz\fill[muted] (0,0) circle(1pt);}}
 \setbeamertemplate{enumerate item}{\color{accent}\insertenumlabel.}
-% Titles get room to breathe; remove the saturated full-width underline.
-\setbeamertemplate{frametitle}{%
-  \vspace{.18cm}\hspace{.41cm}\insertframetitle\par\vspace{.15cm}%
-}
-% Minimal footer: no repetitive journal citation on every slide.
-\setbeamertemplate{footline}{%
-\leavevmode\hbox{%
-  \begin{beamercolorbox}[wd=.82\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=.48cm]{normal text}%
-    {\fontsize{7.5}{9}\selectfont\color{muted}SUPERFLEX\quad /\quad GEOMETRIC DEEP LEARNING}%
-  \end{beamercolorbox}%
-  \begin{beamercolorbox}[wd=.18\paperwidth,ht=2.7ex,dp=1.1ex,rightskip=.48cm plus1fil]{normal text}%
-    {\fontsize{8}{9}\selectfont\color{muted}\insertframenumber}%
-  \end{beamercolorbox}%
-}}
-% Section indicator in the upper-right corner
-\setbeamertemplate{headline}{%
-  \ifnum\value{section}>0
-    \leavevmode
-    \hbox to \paperwidth{%
-      \hfill
-      {\fontsize{8}{9}\selectfont\bfseries\color{accent}%
-       \thesection\hspace{.12cm}\insertsectionhead}%
-      \hspace{.45cm}%
-    }%
-    \vspace{-.05cm}%
-  \fi
-}
-\setbeamersize{text margin left=0.43cm,text margin right=0.43cm}
+\setbeamersize{text margin left=.48cm,text margin right=.48cm}
 \arrayrulecolor{rulecolor}
-\newcommand{\caccent}[1]{{\color{accent}\bfseries #1}}
-\newcommand{\ctiny}[1]{{\fontsize{8}{9}\selectfont\color{muted}#1}}
-\newcommand{\src}[1]{\vspace{0.015cm}{\fontsize{7.1}{8.5}\selectfont\color{muted}#1}}
-\newcommand{\eqbox}[1]{\begin{beamercolorbox}[sep=0.13cm]{block body}\centering\displaystyle #1\end{beamercolorbox}}
-\newcommand{\safeincludegraphics}[2][]{%
-\IfFileExists{#2}{\includegraphics[#1]{#2}}{%
-\fcolorbox{rulecolor}{soft}{\parbox[c][2.0cm][c]{0.72\linewidth}{\centering\footnotesize\color{muted}Figure unavailable in this copy}}%
-}}
-\newcommand{\img}[2]{\safeincludegraphics[width=#1]{assets/#2}}
-\newcommand{\timemark}[1]{\hfill{\color{muted}\footnotesize #1}}
-\title{SuperFlex}
-\subtitle{Deformable superquadrics for point-cloud decomposition}
-\author{Geometric Deep Learning | Paper presentation}
-\date{20-minute talk + 10-minute discussion}
 
+\setbeamertemplate{frametitle}{%
+  \vspace{.12cm}\hspace{.48cm}\insertframetitle\par\vspace{.08cm}%
+}
+\setbeamertemplate{headline}{%
+  % Reserve the same height before and after the first section.
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=.55ex,leftskip=.48cm,rightskip=.48cm]{normal text}%
+    \hfill{\footnotesize\bfseries\color{accent}\insertsectionhead}%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1.1ex,leftskip=.48cm,rightskip=.48cm]{normal text}%
+    {\fontsize{7.5}{9}\selectfont\color{muted}SUPERFLEX\quad /\quad GEOMETRIC DEEP LEARNING%
+     \hfill\insertframenumber}%
+  \end{beamercolorbox}%
+}
+
+% Set emphasis in the theme's accent colour.
+\newcommand{\caccent}[1]{{\color{accent}\bfseries #1}}
+% Use a separate line and a consistent type size for figure and table credits.
+\newcommand{\src}[1]{\par\smallskip{\footnotesize\color{muted}#1\par}}
+% Typeset one line of presenter cues before the speaking notes.
+\newcommand{\cue}[2]{\textbf{#1 \quad (#2)}\par\smallskip}
+
+\title{SuperFlex}
+\subtitle{Deformable Superquadrics for Point Cloud Decomposition}
+\author{Juan Carlos Prietto and Juan Pedro Maestrone}
+\date{MVA Geometry Processing and Geometric Deep Learning}
+
+\ifdefined\SuperFlexNotes
+  \setbeameroption{show only notes}
+  \setbeamertemplate{note page}{%
+    \textbf{Slide \insertframenumber\quad\insertframetitle}\par\medskip
+    \insertnote
+  }
+\else
+  \setbeameroption{hide notes}
+\fi
 
 \begin{document}
 
-
 % 1
 \begin{frame}[plain]
+\noindent\begin{minipage}{\linewidth}
+{\color{accent}\fontsize{10.5}{12}\selectfont\bfseries MVA GEOMETRY PROCESSING AND GEOMETRIC DEEP LEARNING}\par
+\vspace{.38cm}
+{\color{ink}\fontsize{39}{42}\selectfont\bfseries\inserttitle}\par
+\vspace{.16cm}
+{\color{muted}\Large\insertsubtitle}\par
+\vspace{.52cm}
+{\large\bfseries\insertauthor}\par
+\vspace{.47cm}
+{\color{rulecolor}\rule{.82\linewidth}{.6pt}}\par
+\vspace{.25cm}
+\small{\bfseries Paper by Gabriel Tavernini, Elisabetta Fedele, Tiago Novello,\\
+Leonidas Guibas, Marc Pollefeys and Francis Engelmann \enspace(ECCV 2026)}\par
+\end{minipage}
+\note{\cue{0:25}{0:00--0:25} Introduce the presenters and credit the paper authors.
+Ask what we can keep about a shape if we describe it with just a few solids.}
+\end{frame}
+
+% 2
+\section{Motivation}
+\begin{frame}{Point-cloud decomposition}
+\begin{columns}[c,onlytextwidth]
+\column{.45\textwidth}
+\begin{block}{From points to parts}
+Approximate an object's point cloud with a small set of parametric solids.
+\end{block}
+\begin{block}{SuperDec}
+A point encoder and Transformer predict a set of rigid superquadrics.
+\end{block}
+\begin{block}{SuperFlex}
+Keeps the backbone and adds tapering and bending, volume and surface losses, and occlusion training.
+\end{block}
+\column{.52\textwidth}
+\centering
+\includegraphics[width=\linewidth]{assets/paper_teaser.png}
+\src{Paper Fig.~1. Each colour identifies a primitive.}
+\end{columns}
+\note{\cue{1:05}{0:25--1:30} Use the curved sofa in the middle column to explain why part count and fidelity can conflict. Use the right column to introduce missing observations. Transition to the shape of one primitive.}
+\end{frame}
+
+% 3
+\section{Method}
+\begin{frame}{Canonical superellipsoids}
+\[
+q_{\mathrm{can}}(\mathbf x)=
+\left[
+  \left|\frac{x}{s_x}\right|^{2/\epsilon_2}+
+  \left|\frac{y}{s_y}\right|^{2/\epsilon_2}
+\right]^{\epsilon_2/\epsilon_1}
++\left|\frac{z}{s_z}\right|^{2/\epsilon_1}=1.
+\]
+\begin{columns}[c,onlytextwidth]
+\column{.46\textwidth}
+Three scales and two exponents define the canonical surface.
+\begin{itemize}\setlength\itemsep{.38em}
+\item $\mathbf s=(s_x,s_y,s_z)$ sets the axis scales.
+\item $\epsilon_1$ controls the vertical profile.
+\item $\epsilon_2$ controls the horizontal section.
+\end{itemize}
+\column{.51\textwidth}
+\centering
+\includegraphics[width=.90\linewidth]{assets/demo_superquadrics.png}
+\src{Geometry notebook. Scale and exponent examples.}
+\end{columns}
+\note{\cue{1:15}{1:30--2:45} Read the level set aloud. With both exponents equal to one, the field gives an ellipsoid. Smaller exponents can flatten the sides. The canonical shape is centred and axis-aligned. Move from changing its profile to deforming its axis.}
+\end{frame}
+
+% 4
+\begin{frame}{Tapering and bending}
+\centering
+\includegraphics[width=.91\linewidth]{assets/demo_composition.png}
+\src{Geometry notebook. The same canonical primitive under each deformation.}
+\medskip
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\begin{block}{\color{tapercolor}Tapering along $z$}
+Scale $x$ and $y$ with height. For example, $x'=x(1+\tau_x z/s_z)$.
+\end{block}
+\column{.47\textwidth}
+\begin{block}{\color{bendcolor}Bending along each axis}
+Warp a straight axis into an arc. $k$ sets curvature and $\alpha$ sets the bend plane.
+\end{block}
+\end{columns}
+\medskip
+\caccent{19 parameters per primitive}\enspace
+6 pose + 5 canonical shape + 2 taper + 6 bend
+\note{\cue{1:35}{2:45--4:20} Point across the examples. Taper changes width with height. Bend changes the centreline. For implicit evaluation, undo pose, then the three bends and taper, then evaluate the canonical field. Transition from one parameter vector to predicting a set of them.}
+\end{frame}
+
+% 5
+\begin{frame}{Predicting a set of primitives}
+\centering
+\includegraphics[width=.97\linewidth,height=3.78cm,keepaspectratio]{assets/paper_architecture.png}
+\src{Paper Fig.~3. Architecture based on SuperDec.}
+\begin{columns}[T,onlytextwidth]
+\column{.30\textwidth}
+\begin{block}{Encode points}
+PVCNN extracts features from the XYZ input.
+\end{block}
+\column{.32\textwidth}
+\begin{block}{Decode 16 queries}
+Queries attend to each other and to the point features.
+\end{block}
+\column{.33\textwidth}
+\begin{block}{Predict parts}
+Output geometry, existence $e_p$ and soft point assignments.
+\end{block}
+\end{columns}
+\note{\cue{1:10}{4:20--5:30} Follow the diagram from the point encoder into the decoder. Explain one query as one candidate part. Self-attention operates across queries and cross-attention reads point features. The segmentation head gives assignment weights that sum to one per point. Next explain what teaches those candidates to fit.}
+\end{frame}
+
+% 6
+\begin{frame}{Learning objective}
+\[
+\mathcal L=\lambda_{\rm IoU}\mathcal L_{\rm IoU}
+          +\lambda_{\rm SDF}\mathcal L_{\rm SDF}
+          +\mathcal L_{\rm reg}.
+\]
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\begin{block}{Volume of the union}
+Turn the signed radial proxy $d_p$ into a soft occupancy $I_p=\sigma(-d_p/T)$.
+\[
+\hat O=1-\prod_p(1-e_p I_p).
+\]
+Match reference occupancy with soft IoU.
+\end{block}
+\column{.49\textwidth}
+\begin{block}{Local surface alignment}
+Penalize radial distances with the learned point-to-primitive weights $w_{ip}$.
+\[
+\mathcal L_{\rm SDF}=\frac1N\sum_{i,p}w_{ip}\,\psi(d_p(\mathbf x_i)).
+\]
+The bounded $\psi$ limits outlier influence.
+\end{block}
+\end{columns}
+\caccent{Regularization}\enspace Penalize overlap and encourage sparse, supported parts.
+\src{Paper \S4.1, Eqs.~(5)--(11).}
+\note{\cue{1:50}{5:30--7:20} Contrast surface sample matching with occupancy across the whole object. Explain the product as the probability of being outside all active primitives. The signed radial proxy is cheap to evaluate and differs from Euclidean signed distance. Explain how the local term and overlap penalty complement volume, then ask what targets to use when the input is partial.}
+\end{frame}
+
+% 7
+\begin{frame}{Occlusion-aware training}
+\begin{columns}[c,onlytextwidth]
+\column{.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{assets/demo_occlusion.png}
+\src{Geometry notebook. Illustration of partial visibility.}
+\column{.48\textwidth}
+\begin{enumerate}\setlength\itemsep{.56em}
+\item Predict and refine primitives on a complete cloud to make a target set.
+\item Hide points and train the network to predict that complete set from the partial cloud.
+\item Match primitives one-to-one, then compare their sampled surfaces.
+\end{enumerate}
+\end{columns}
+\begin{block}{Optional test-time refinement}
+Optimize the geometry of the active parts ($e_p>0.5$) for one object. Keep the active set fixed.
+\end{block}
+\src{Paper \S\S4.2--4.3.}
+\note{\cue{1:40}{7:20--9:00} The supervised robust model sees hidden-point removal and spherical masking. Its targets come from complete clouds. The Hungarian assignment removes dependence on query order. Refinement uses a smooth minimum of distances to the active set. It also provides the pseudo-targets offline. Suggested handoff to the other presenter. \emph{We have seen how SuperFlex learns from complete and partial clouds. Next we will look at the paper's results and our experiments.}}
+\end{frame}
+
+% 8
+\section{Paper results}
+\begin{frame}{ShapeNet decomposition}
+\begin{columns}[c,onlytextwidth]
+\column{.44\textwidth}
+\centering
+\includegraphics[width=\linewidth]{assets/paper_qualitative_shapenet.png}
+\src{Paper Fig.~4. Colours denote individual primitives.}
+\column{.53\textwidth}
+\textbf{Complete objects, feed-forward inference}\par
+\medskip
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Method & 3D IoU $\uparrow$ & Avg.\ parts\\
+\midrule
+SuperDec & 0.59 & 5.79\\
+Rigid SuperFlex & 0.70 & 6.04\\
+\rowcolor{pale} Deformable SuperFlex & \textbf{0.72} & 5.64\\
+\bottomrule
+\end{tabular}
+\normalsize
+\src{Paper Table~1. Thirteen ShapeNet categories.}
+\medskip
+The largest IoU increase occurs while the primitives are still rigid.
+\end{columns}
+\note{\cue{1:25}{9:00--10:25} Read 0.59, 0.70 and 0.72. The main gain over SuperDec is already present in rigid SuperFlex. Deformation adds a smaller gain in average IoU and makes visible differences on curved parts. Point out that the average stays near six parts. Switch from complete to partial clouds.}
+\end{frame}
+
+% 9
+\begin{frame}{Paper results on partial point clouds}
+\begin{columns}[c,onlytextwidth]
+\column{.50\textwidth}
+\textbf{ASE, quantitative}\par
+\medskip
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lr@{}}
+\toprule
+SuperFlex training & 3D IoU $\uparrow$\\
+\midrule
+Base & 0.20\\
++ ShapeNet occlusion fine-tuning & 0.48\\
+\rowcolor{pale}+ ASE fine-tuning & \textbf{0.54}\\
+\bottomrule
+\end{tabular}
+\src{Paper Table~3. ASE provides partial clouds with complete reference meshes.}
+\column{.47\textwidth}
+\textbf{ScanNet++, qualitative}\par
+\medskip
+\includegraphics[width=\linewidth]{assets/paper_scannet.png}
+\src{Paper Fig.~7. Real scans with ground-truth instance masks. Colours mark objects.}
+\end{columns}
+\note{\cue{1:35}{10:25--12:00} Expand ASE as Aria Synthetic Environments. Explain that its scores use complete 3D references and that the final row adapts to ASE. ScanNet++ shows scene examples. Transition to our experiments with the released checkpoints.}
+\end{frame}
+
+% 10
+\section{Our SSP runs}
+\begin{frame}{Pretrained lamp}
+\centering
+\includegraphics[width=.75\linewidth,height=5.1cm,keepaspectratio]{assets/experiments/lamp-baseline.png}
+\par\medskip
+\caccent{4,096 input points and six active primitives}
+\src{Our SSP run on the authors' lamp. One forward pass with the released \texttt{superflex} checkpoint.}
+\note{\cue{0:45}{12:00--12:45} These are our inference runs on SSP Cloud using released weights. Point out one base, one connector and four bent sections of the shade. Each colour is one primitive. Next use a known mesh to test what happens when the view hides geometry.}
+\end{frame}
+
+% 11
+\begin{frame}{Reference-chair setup}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\begin{block}{One known chair mesh}
+Sample the full mesh and simulate two opposing orthographic cameras. Each partial cloud samples the first surface hits from one camera.
+\end{block}
+\begin{block}{Same input within each comparison}
+Run all three released checkpoints on each 4,096-point cloud with the same pose and normalization.
+\end{block}
+\column{.49\textwidth}
+\begin{block}{Hidden reference to fit}
+For the hidden reference samples, average the nearest distances to the fitted surface. Divide by the chair height and report a percentage.
+\end{block}
+\begin{block}{Fit to reference}
+Reverse the direction over the fitted surface. Extra geometry can raise this distance.
+\end{block}
+\end{columns}
+\src{Our SSP runs. Both distances use samples from the surfaces.}
+\note{\cue{0:55}{12:45--13:40} The complete input is a control in the linked TSV. For each partial input, split reference samples using that camera's depth map. The two views hide different regions, so compare the three checkpoints within each row.}
+\end{frame}
+
+% 12
+\begin{frame}{The robust fits recover more of the hidden seat}
+\centering
+% Re-typeset the embedded scores over their original locations for projection.
+\begin{tikzpicture}
+\node[inner sep=0pt,outer sep=0pt,anchor=south west] (chair) at (0,0) {%
+  \includegraphics[width=.98\linewidth,height=5.94cm,keepaspectratio]{assets/experiments/chair-mesh-two-views.png}};
+\begin{scope}[x={(chair.south east)},y={(chair.north west)}]
+\node[fill=white,minimum width=21pt,inner sep=0pt,font=\scriptsize\bfseries] at (.032,.697)
+  {\shortstack{Front\\input}};
+\node[fill=white,minimum width=21pt,inner sep=0pt,font=\scriptsize\bfseries] at (.032,.289)
+  {\shortstack{Rear\\input}};
+\foreach \position/\frontscore/\rearscore in {.525/8.36/11.90,.711/2.65/2.71,.898/2.46/2.49}
+  {
+    \node[fill=white,inner sep=.3pt,font=\footnotesize\bfseries] at (\position,.501) {\frontscore\%};
+    \node[fill=white,inner sep=.3pt,font=\footnotesize\bfseries] at (\position,.093) {\rearscore\%};
+  }
+\end{scope}
+\end{tikzpicture}
+\par\smallskip
+Gaps remain in the thin frame. The base fit has lower fit-to-reference error in both views.
+\src{Our SSP runs on one chair. Opposite-side renders. Mean hidden-reference-to-fit distance in \% of height.}
+\note{\cue{2:00}{13:40--15:40} Read the front row left to right, then the rear row. The displayed side is opposite the input camera. Point to the seat recovered in both robust fits and the still-disconnected rails and frame. Both robust checkpoints reduce hidden-reference error. The base model keeps the geometry it predicts closer to the reference in the reverse direction, so the extra coverage can come with displaced or extra surfaces. Transition to partial clouds lifted from images, where there is no reference mesh.}
+\end{frame}
+
+% 13
+\begin{frame}{Single-photo pipeline and scene}
+\centering
+\includegraphics[width=.96\linewidth,height=5.22cm,keepaspectratio]{assets/experiments/img12-scene.png}
+\par\medskip
+SAM~3 masks the objects. MoGe-2 lifts them into partial 3D clouds. After filtering and sampling, \texttt{unsup\_robust} fits each object independently.
+\src{Our SSP run on \texttt{img12}. The primitive fits share the camera coordinates.}
+\note{\cue{0:55}{15:40--16:35} Trace the chair, desk lamp and kettle through the three panels. MoGe-2 ViT-B gives a shared point map and SAM 3 selects the instances. Point out the chair legs and lamp stem in the observation and the gaps in the fit. Next hold the chair's point budget fixed and change where the points go.}
+\end{frame}
+
+% 14
+\begin{frame}{Photo chair at a fixed point budget}
+\begin{columns}[c,onlytextwidth]
+\column{.56\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=6.12cm,keepaspectratio]{assets/experiments/img12-chair-checkpoints.png}
+\column{.42\textwidth}
+\textbf{4,096 points} per fit.\par Lower-leg points rise from \textbf{120 to 512}.
+\par\smallskip
+\textbf{Projected mask IoU}\par
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Checkpoint & Uniform & Weighted\\
+\midrule
+\texttt{unsup\_robust} & 0.570 & 0.631\\
+\rowcolor{pale}\texttt{robust} & 0.613 & \textbf{0.662}\\
+\bottomrule
+\end{tabular}
+\normalsize
+\smallskip\par
+IoU of the projected fit and the SAM~3 mask in the input camera.
+\par\smallskip
+Weighted \texttt{robust} covers 62\% of the left leg mask and 73\% of the right.
+\end{columns}
+\src{Our SSP runs on \texttt{img12}. Within each sample, both checkpoints use the same points and normalization.}
+\note{\cue{1:25}{16:35--18:00} Compare down each column for the checkpoint effect and across each row for sampling. The supervised weighted fit covers 62 percent of the image-left and 73 percent of the image-right lower-leg mask. Some projected geometry extends outside the mask. The left-leg coverage alone is higher for the unsupervised weighted fit. IoU is an input-camera silhouette score, so use the meshes to judge 3D shape.}
+\end{frame}
+
+% 15
+\section{Conclusion}
+\begin{frame}{Completion, thin frames and input quality}
+\begin{block}{Completion improves on the reference chair}
+Both robust checkpoints recover more of the hidden seat. For the rear input, the hidden-reference distance falls from 11.90\% to 2.49\% of chair height with \texttt{robust}.
+\end{block}
+\medskip
+\begin{block}{The thin frame stays incomplete}
+All partial fits leave gaps. The base checkpoint has the lowest reverse distance on both partial inputs.
+\end{block}
+\medskip
+\begin{block}{The input cloud shapes the RGB fit}
+Redistributing the same 4,096 points changes which chair legs appear. The projection measures how much of the result agrees with the mask from the input view.
+\end{block}
+\note{\cue{1:00}{18:00--19:00} Tie the observations back to the learned priors and explicit primitive representation. The reference-chair result is one mesh. Leave the final minute as a buffer before the ten-minute Q\&A. Likely questions cover signed radial distance, deformation order, the two robust training regimes, refinement cost, distance direction, and visibility versus RGB filtering.}
+\end{frame}
+
+\appendix
+\section{Q\&A}
+
+\begin{frame}{A. Inverse deformation order}
+Undo pose and deformations to evaluate the canonical field.
+\[
+q(\mathbf x;\Theta)=q_{\rm can}\!\left(
+  T^{-1}\circ B_y^{-1}\circ B_x^{-1}\circ B_z^{-1}
+  \bigl(R^\top(\mathbf x-\mathbf t)\bigr);\mathbf s,\bm\epsilon
+\right).
+\]
+\begin{columns}[c,onlytextwidth]
+\column{.43\textwidth}
+\centering
+{\bfseries\color{tapercolor}Tapering along $z$}\par\smallskip
+\includegraphics[width=\linewidth]{assets/demo_taper.png}
+\column{.53\textwidth}
+\centering
+{\bfseries\color{bendcolor}Bending about $z$}\par\smallskip
+\includegraphics[width=\linewidth,height=3.45cm,keepaspectratio]{assets/demo_bend.png}
+\end{columns}
+\src{Paper Eq.~(2) and Appendix~A. Geometry notebook illustrations.}
+\note{If asked about invertibility, the taper denominators must stay away from zero and a bend uses its local inverse branch. Zero curvature gives the identity.}
+\end{frame}
+
+\begin{frame}{B. The radial distance proxy}
+\begin{columns}[c,onlytextwidth]
+\column{.52\textwidth}
+\centering
+\includegraphics[width=\linewidth]{assets/demo_radial.png}
+\src{Geometry notebook. Radial and shortest displacements can differ.}
+\column{.45\textwidth}
+For the rigid primitive,
+\[
+q_{\rm can}(\lambda\mathbf x)=\lambda^{2/\epsilon_1}q_{\rm can}(\mathbf x).
+\]
+The ray hits the surface at $\lambda_*=q_{\rm can}(\mathbf x)^{-\epsilon_1/2}$.
+\par\medskip
+Tapering and bending generally break homogeneity. The same formula then serves as a signed distance proxy.
+\end{columns}
+\src{Paper Eq.~(3).}
+\note{The rigid formula is exact along the centre ray. Euclidean signed distance uses the nearest point in any direction.}
+\end{frame}
+
+\begin{frame}{C. Soft occupancy and the surface penalty}
+\begin{columns}[c,onlytextwidth]
+\column{.50\textwidth}
+\begin{block}{Volume}
+\includegraphics[width=\linewidth]{assets/demo_occupancy.png}
+\[
+\mathcal L_{\rm IoU}=-\log\frac{\sum \hat O O}
+{\sum(\hat O + O-\hat O O)}.
+\]
+The sums use uniformly sampled query points.
+\end{block}
+\column{.45\textwidth}
+\begin{block}{Surface}
+\includegraphics[width=\linewidth]{assets/demo_psi.png}
+\[
+\psi(d)=
+\begin{cases}
+\delta\tanh(d/\delta), & d\ge0,\\
+-\omega\delta\tanh(d/\delta), & d<0.
+\end{cases}
+\]
+\end{block}
+\end{columns}
+\src{Paper Eqs.~(6)--(9) and Appendix~B.2. Geometry notebook illustrations.}
+\end{frame}
+
+\begin{frame}{D. Matching and robust training}
+\begin{block}{Supervised completion}
+Hungarian matching pairs the predicted primitives with the refined full-cloud targets. Compare sampled surfaces for matched, active targets.
+\[
+\mathcal L_{\rm sup}=\mathcal L_{\rm geom}+
+\lambda_{\rm IoU}\mathcal L_{\rm IoU}+\mathcal L_{\rm rigid}.
+\]
+$\mathcal L_{\rm rigid}$ compares the matched pairs with deformation switched off.
+\end{block}
+\begin{block}{Unsupervised robust fitting}
+The authors also trained with their standard reconstruction loss on occluded clouds, using partial observations as targets.
+\end{block}
+\src{Paper \S4.3 and Appendix~B.1. The released SSP checkpoints are \texttt{robust} and \texttt{unsup\_robust}, respectively.}
+\note{Matching addresses set permutation. Surface comparisons also avoid penalizing equivalent geometric parameterizations.}
+\end{frame}
+
+
+\begin{frame}{Regularization in the learning objective}
+\[
+\mathcal L_{\rm reg}=
+\lambda_o\mathcal L_{\rm overlap}
++\lambda_s\mathcal L_{\rm sparsity}
++\lambda_e\mathcal L_{\rm exist}.
+\]
+\begin{columns}[T,onlytextwidth]
+\column{.32\textwidth}
+\begin{block}{Overlap}
+Penalize regions where several primitives explain the same volume.
+\[
+\mathbb E_{\mathbf x}\!\left[\operatorname{ReLU}
+\left(\sum_p I_p(\mathbf x)-1\right)\right].
+\]
+\end{block}
+\column{.32\textwidth}
+\begin{block}{Sparsity}
+Penalize the $0.5$-norm of primitive usage $m_p=N^{-1}\sum_i w_{ip}$.
+\end{block}
+\column{.32\textwidth}
+\begin{block}{Existence}
+Use binary cross-entropy against the usage threshold $\hat e_p=\mathbf 1[m_p>\epsilon_e]$.
+\end{block}
+\end{columns}
+\src{Paper \S4.1, Eqs.~(10)--(11).}
+\end{frame}
+
+\begin{frame}{E. ShapeNet loss ablation}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lrrrr}
+\toprule
+Reconstruction terms & IoU $\uparrow$ & $L_2\downarrow$ & Overlap $\downarrow$ & Avg.\ parts\\
+\midrule
+SuperDec loss & 0.59 & 0.050 & 4\% & 5.78\\
+$\mathcal L_{\rm IoU}$ & \textbf{0.74} & 0.124 & 32\% & 5.94\\
+$+\mathcal L_{\rm SDF}$ & 0.72 & \textbf{0.042} & 14\% & 5.80\\
+\rowcolor{pale}$+\mathcal L_{\rm overlap}$ & 0.72 & 0.043 & 8\% & \textbf{5.64}\\
+\bottomrule
+\end{tabular}
+\par\medskip
+The surface term lowers Chamfer $L_2$. The overlap term further reduces redundancy.
+\src{Paper Table~4. Sparsity and existence losses are fixed. $L_2$ is reported at the paper's scale.}
+\end{frame}
+
+\begin{frame}{F. Optional ShapeNet refinement}
+\begin{columns}[c,onlytextwidth]
+\column{.54\textwidth}
+For active parts $\mathcal A$, use a smooth minimum of the signed radial proxies.
+\[
+\tilde d(\mathbf x)=-T\log\sum_{p\in\mathcal A}
+\exp\!\left(-d_p(\mathbf x)/T\right).
+\]
+This union distance supplies the surface and occupancy terms during refinement.
+\column{.43\textwidth}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Forward & Refined\\
+\midrule
+3D IoU & 0.72 & 0.87\\
+F-score & 0.37 & 0.49\\
+Time per object & 0.0082\,s & 5\,s\\
+\bottomrule
+\end{tabular}
+\end{columns}
+\src{Paper Table~2 and \S5.2. The authors report 1,000 Adam iterations per object.}
+\end{frame}
+
+\begin{frame}{G. Partial inputs in ASE}
+\centering
+\includegraphics[width=.88\linewidth,height=5.85cm,keepaspectratio]{assets/paper_partial_ase.png}
+\src{Paper Fig.~6. Partial inputs, base fits and occlusion-trained fits.}
+\end{frame}
+
+\begin{frame}{H. Reference-chair distances in both directions}
+\centering
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Input & Checkpoint & Hidden reference to fit & Fit to reference\\
+\midrule
+Front & \texttt{superflex}      & 8.36\% & \textbf{1.55\%}\\
+      & \texttt{unsup\_robust}  & 2.65\% & 2.65\%\\
+      & \texttt{robust}         & \textbf{2.46\%} & 2.32\%\\
+\addlinespace
+Rear  & \texttt{superflex}      & 11.90\% & \textbf{1.85\%}\\
+      & \texttt{unsup\_robust}  & 2.71\% & 2.53\%\\
+      & \texttt{robust}         & \textbf{2.49\%} & 2.90\%\\
+\bottomrule
+\end{tabular}
+\par\medskip
+All distances are percentages of chair height. Compare checkpoints within each input.
+\src{Our SSP runs. See the \href{https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/experiments/data/chair-mesh-control.tsv}{distance table} for complete-input and visible-surface scores.}
+\note{In the complete-input control the base checkpoint has the lowest error in the region hidden from the front camera. The complete input has access to that region.}
+\end{frame}
+
+\begin{frame}{I. Lamp stem and depth filtering}
+\centering
+\includegraphics[width=.93\linewidth,height=5.15cm,keepaspectratio]{assets/experiments/img09-lamp-filter.png}
+\par\medskip
+The 3\% filter removes all 680 points left in the marked region after the mask inset.
+\src{Our RGB input diagnostic on \texttt{img09}. The marked region is on the upper stem.}
+\note{Relaxing the filter to 10 percent restores upper-stem points. The resulting fit has a thick connection and excess geometry near the shade. The controls TSV records the fitted scores.}
+\end{frame}
+
+\begin{frame}{J. Kettle fits from different photos}
+\centering
+\includegraphics[width=\linewidth]{assets/experiments/kettle-two-views.png}
+\par\bigskip
+Projected mask IoU is \textbf{0.854} in \texttt{img11} and \textbf{0.364} in \texttt{img12}. The handle is clearer in the first sampled cloud and fit.
+\src{Our SSP runs with the released \texttt{unsup\_robust} checkpoint. Each silhouette is scored in its own input camera.}
+\end{frame}
+
+\begin{frame}{K. The paper's RGB example}
+\centering
+\includegraphics[width=.91\linewidth,height=5.4cm,keepaspectratio]{assets/paper_rgb_pipeline.png}
+\src{Paper supplementary Fig.~13. An instance mask and a monocular point map provide a cloud for each object.}
+\end{frame}
+
+\begin{frame}{References and replay}
+\begin{itemize}\setlength\itemsep{.65em}
+\item Tavernini et al., \textit{SuperFlex: Deformable Superquadrics for Point Cloud Decomposition},
+ECCV 2026. \href{https://arxiv.org/abs/2607.01015v1}{arXiv:2607.01015v1}.
+\item Fedele et al., \textit{SuperDec: 3D Scene Decomposition with Superquadric Primitives}, ICCV 2025.
+\item Barr, \textit{Superquadrics and Angle-Preserving Transformations}, IEEE CG\&A, 1981.
+\item \href{https://superflex3d.github.io/}{Paper project page} and \href{https://github.com/GabrielTavernini/superflex}{authors' code and checkpoints}.
+\item \href{https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/review-guide.md}{Our reviewer guide and SSP replay instructions}.
+\end{itemize}
+\src{The original geometry notebook accompanies this presentation.}
+\end{frame}
+
+
+% V1 frames are retained for review after the current Q&A material.
+\section{V1 slides for review}
+
+\begin{frame}[shrink=12]{V1. Title}
 \vspace{0.40cm}
 {\color{accent}\fontsize{10.5}{12}\selectfont\bfseries GEOMETRIC DEEP LEARNING}\par\vspace{0.28cm}
 {\color{ink}\fontsize{39}{42}\selectfont\bfseries SuperFlex}\par\vspace{0.10cm}
 {\color{muted}\large Deformable Superquadrics for Point Cloud Decomposition}\par\vspace{0.25cm}
 {\fontsize{9}{11}\selectfont Gabriel Tavernini, Elisabetta Fedele, Tiago Novello, Leonidas Guibas, Marc Pollefeys, Francis Engelmann}\par
 {\fontsize{9}{11}\selectfont\color{muted}ECCV 2026}\par\vspace{0.24cm}
-\begin{center}\safeincludegraphics[width=.79\linewidth,height=2.45cm,keepaspectratio]{assets/paper_teaser.png}\end{center}
+\begin{center}\includegraphics[width=.79\linewidth,height=2.45cm,keepaspectratio]{assets/paper_teaser.png}\end{center}
 \src{Tavernini et al., ECCV 2026, Fig. 1.}
 \end{frame}
-% Contents
-\begin{frame}{Contents}
-\vspace{.35cm}
-\begingroup
-\setbeamerfont{section in toc}{size=\normalsize,series=\bfseries}
-\setbeamertemplate{section in toc}{\color{accent}\inserttocsectionnumber\hspace{.2cm}\color{ink}\inserttocsection\par\vspace{.25cm}}
-\tableofcontents[hideallsubsections]
-\endgroup
+
+\begin{frame}{V1 slide 2. Contents}
+\begin{enumerate}\setlength\itemsep{.6em}
+\item Motivation and previous work
+\item Superquadric geometry
+\item Architecture and learning
+\item Refinement and partial observations
+\item Experimental evaluation
+\item Conclusions
+\end{enumerate}
+\src{V1 agenda retained for discussion.}
 \end{frame}
 
-
-% 2
-\section{Motivation and previous work}
-\subsection{The decomposition problem}
-\begin{frame}[shrink=9]{Understanding a 3D object through a few geometric parts}
+\begin{frame}[shrink=12]{V1. Understanding a 3D object through a few geometric parts}
 \begin{columns}[T,onlytextwidth]
 \column{.52\textwidth}
 \vspace{.2cm}
@@ -120,15 +671,12 @@ The output is a compact set of parametric solids whose union approximates the ob
 \item \textbf{Robustness} matters when parts of the surface are missing.
 \end{itemize}
 \column{.46\textwidth}
-\centering\img{\linewidth}{paper_qualitative_shapenet.png}
+\centering\includegraphics[width=\linewidth]{assets/paper_qualitative_shapenet.png}
 \src{Paper Fig. 4. Each colour identifies a distinct primitive.}
 \end{columns}
 \end{frame}
 
-
-% 3
-\subsection{Previous approaches}
-\begin{frame}{From earlier methods to SuperFlex}
+\begin{frame}[shrink=12]{V1. From earlier methods to SuperFlex}
 \vspace{.15cm}
 \begin{columns}[T,onlytextwidth]
 \column{.33\textwidth}
@@ -150,11 +698,7 @@ Adds expressive geometry, stronger losses, optional refinement and occlusion tra
 \end{columns}
 \end{frame}
 
-
-% 4
-\section{Superquadric geometry}
-\subsection{Canonical primitives}
-\begin{frame}[shrink=6]{Superellipsoids}
+\begin{frame}[shrink=12]{V1. Superellipsoids}
 \begin{columns}[T,onlytextwidth]
 \column{.53\textwidth}
 \vspace{.22cm}
@@ -173,16 +717,14 @@ q_{\mathrm{can}}(\mathbf x)=
 \item $\epsilon_2$ controls the horizontal cross-section.
 \end{itemize}
 \column{.45\textwidth}
-\centering\safeincludegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{assets/demo_superquadrics.png}
+\centering\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{assets/demo_superquadrics.png}
 \end{columns}
 \end{frame}
 
-
-% 5
-\begin{frame}{Five canonical shape parameters are not enough}
+\begin{frame}[shrink=12]{V1. Five canonical shape parameters are not enough}
 \begin{columns}[T,onlytextwidth]
 \column{.58\textwidth}
-\centering\safeincludegraphics[width=\linewidth,height=4.9cm,keepaspectratio]{assets/demo_composition.png}
+\centering\includegraphics[width=\linewidth,height=4.9cm,keepaspectratio]{assets/demo_composition.png}
 \column{.40\textwidth}
 \begin{block}{Failure of rigid primitives}
 Straight, symmetric parts are easy to model. Curved or tapered parts, however, can require several rigid primitives even when they correspond to a single meaningful component.
@@ -194,21 +736,18 @@ Straight, symmetric parts are easy to model. Curved or tapered parts, however, c
 \end{columns}
 \end{frame}
 
-
-% 6
-\subsection{Tapering and bending}
-\begin{frame}{Tapering and bending}
+\begin{frame}[shrink=12]{V1. Tapering and bending}
 \begin{columns}[T,onlytextwidth]
 \column{.5\textwidth}
 \centering\textbf{Tapering along $z$}\par\vspace{.05cm}
-\safeincludegraphics[width=\linewidth,height=2.7cm,keepaspectratio]{assets/demo_taper.png}
+\includegraphics[width=\linewidth,height=2.7cm,keepaspectratio]{assets/demo_taper.png}
 \vspace{.01cm}\begin{equation*}\begin{aligned}
 x'&=x(1+\tau_x z/s_z),\\[-1pt]
 y'&=y(1+\tau_y z/s_z),\quad z'=z.
 \end{aligned}\end{equation*}
 \column{.49\textwidth}
 \centering\textbf{Bending about $z$}\par\vspace{.05cm}
-\safeincludegraphics[width=\linewidth,height=2.7cm,keepaspectratio]{assets/demo_bend.png}
+\includegraphics[width=\linewidth,height=2.7cm,keepaspectratio]{assets/demo_bend.png}
 \vspace{.01cm}\begin{itemize}\setlength\itemsep{.22em}
 \item $k_z$ controls curvature, with circular radius $1/|k_z|$.
 \item $\alpha_z$ sets the orientation of the bending plane.
@@ -217,9 +756,7 @@ y'&=y(1+\tau_y z/s_z),\quad z'=z.
 \end{columns}
 \end{frame}
 
-
-% 7
-\begin{frame}{Nineteen parameters, one implicit field}
+\begin{frame}[shrink=12]{V1. Nineteen parameters, one implicit field}
 \vspace{.09cm}
 \begin{center}
 \begin{tabular}{lccccc}
@@ -241,13 +778,10 @@ $3+3$ & $3$ & $2$ & $2$ & $6$ & \textbf{19} \\
 \end{itemize}
 \end{frame}
 
-
-% 8
-\subsection{Radial distance}
-\begin{frame}[shrink=3]{Radial distance as an efficient geometric proxy}
+\begin{frame}[shrink=12]{V1. Radial distance as an efficient geometric proxy}
 \begin{columns}[T,onlytextwidth]
 \column{.54\textwidth}
-\centering\safeincludegraphics[width=\linewidth,height=4.65cm,keepaspectratio]{assets/demo_radial.png}
+\centering\includegraphics[width=\linewidth,height=4.65cm,keepaspectratio]{assets/demo_radial.png}
 \column{.44\textwidth}
 \begin{block}{For the rigid case}
 $\displaystyle q(\lambda\mathbf x)=\lambda^{2/\epsilon_1}q(\mathbf x)$\\[.2cm]
@@ -262,12 +796,8 @@ $\displaystyle \lambda_{\ast}=q(\mathbf x)^{-\epsilon_1/2}$
 \end{columns}
 \end{frame}
 
-
-% 9
-\section{Architecture and learning}
-\subsection{Primitive prediction}
-\begin{frame}[shrink=8]{The model architecture}
-\begin{center}\safeincludegraphics[width=.96\linewidth,height=3.06cm,keepaspectratio]{assets/paper_architecture.png}\end{center}
+\begin{frame}[shrink=12]{V1. The model architecture}
+\begin{center}\includegraphics[width=.96\linewidth,height=3.06cm,keepaspectratio]{assets/paper_architecture.png}\end{center}
 \vspace{.07cm}
 \begin{columns}[T,onlytextwidth]
 \column{.51\textwidth}
@@ -286,13 +816,10 @@ $\displaystyle \lambda_{\ast}=q(\mathbf x)^{-\epsilon_1/2}$
 $\displaystyle W=\operatorname{softmax}_{p}\!\bigl(F_{PC}\,\phi(F_{SQ})^\top\bigr)\in\mathbb R^{N\times P}$
 \end{frame}
 
-
-% 10
-\subsection{Reconstruction objective}
-\begin{frame}{Why Chamfer distance alone is insufficient}
+\begin{frame}[shrink=12]{V1. Why Chamfer distance alone is insufficient}
 \begin{columns}[T,onlytextwidth]
 \column{.53\textwidth}
-\centering\safeincludegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{assets/paper_qualitative_shapenet.png}
+\centering\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{assets/paper_qualitative_shapenet.png}
 \src{Paper Fig. 4. SuperDec compared with rigid and deformable SuperFlex.}
 \column{.45\textwidth}
 \begin{block}{Chamfer distance}
@@ -307,9 +834,7 @@ Chamfer distance aligns samples on the observed and predicted surfaces, without 
 \end{columns}
 \end{frame}
 
-
-% 11
-\begin{frame}[shrink=7]{Global volumetric consistency}
+\begin{frame}[shrink=12]{V1. Global volumetric consistency}
 \begin{columns}[T,onlytextwidth]
 \column{.55\textwidth}
 \vspace{.13cm}
@@ -321,7 +846,7 @@ $\displaystyle\hat O(\mathbf x)=1-\prod_{p=1}^P(1-e_p I_p(\mathbf x))$.
 \item Compare with ground-truth occupancy $O$ over uniform samples $\mathcal V$.
 \end{enumerate}
 \column{.43\textwidth}
-\centering\safeincludegraphics[width=\linewidth,height=3.25cm,keepaspectratio]{assets/demo_occupancy.png}
+\centering\includegraphics[width=\linewidth,height=3.25cm,keepaspectratio]{assets/demo_occupancy.png}
 \vspace{.06cm}
 {\footnotesize For $e_1=e_2=1$ we obtain\par}
 $\hat O=I_1+I_2-I_1 I_2$.
@@ -332,9 +857,7 @@ $\hat O=I_1+I_2-I_1 I_2$.
 \end{equation*}
 \end{frame}
 
-
-% 12
-\begin{frame}{Local surface alignment}
+\begin{frame}[shrink=12]{V1. Local surface alignment}
 \begin{columns}[T,onlytextwidth]
 \column{.59\textwidth}
 \vspace{.18cm}
@@ -348,15 +871,13 @@ $\hat O=I_1+I_2-I_1 I_2$.
 \end{itemize}
 \vspace{.12cm}
 \column{.39\textwidth}
-\centering\safeincludegraphics[width=\linewidth,height=3.85cm,keepaspectratio]{assets/demo_psi.png}
+\centering\includegraphics[width=\linewidth,height=3.85cm,keepaspectratio]{assets/demo_psi.png}
 \vspace{.03cm}
 {\footnotesize $\psi(d)=\begin{cases}\delta\tanh(d/\delta),& d\ge0,\\-\omega\delta\tanh(d/\delta),& d<0.\end{cases}$}
 \end{columns}
 \end{frame}
 
-
-% 13
-\begin{frame}{Compact decompositions require explicit regularization}
+\begin{frame}[shrink=12]{V1. Compact decompositions require explicit regularization}
 \vspace{.06cm}
 \begin{equation*}
 \boxed{\mathcal L=\lambda_{\rm IoU}\mathcal L_{\rm IoU}+\lambda_{\rm SDF}\mathcal L_{\rm SDF}
@@ -382,11 +903,7 @@ Binary cross-entropy aligns each existence prediction with primitive usage.
 \end{columns}
 \end{frame}
 
-
-% 14
-\section{Refinement and partial observations}
-\subsection{Test-time refinement}
-\begin{frame}{Optional test-time optimization}
+\begin{frame}[shrink=12]{V1. Optional test-time optimization}
 \begin{columns}[T,onlytextwidth]
 \column{.50\textwidth}
 \begin{enumerate}\setlength\itemsep{.56em}
@@ -398,19 +915,16 @@ Binary cross-entropy aligns each existence prediction with primitive usage.
 \begin{equation*}\boxed{\widetilde d(\mathbf x)=-T\log\!\sum_{p\in\mathcal A}\exp\!\left(-\frac{d_p(\mathbf x)}{T}\right)}\end{equation*}
 \centering{\footnotesize Smooth approximation to $\min_{p\in\mathcal A}d_p(\mathbf x)$.}
 \column{.47\textwidth}
-\centering\safeincludegraphics[width=\linewidth,height=3.75cm,keepaspectratio]{assets/paper_optimization.png}
+\centering\includegraphics[width=\linewidth,height=3.75cm,keepaspectratio]{assets/paper_optimization.png}
 \src{Paper Fig. 5. Refines existing primitives rather than training a new network.}
 \end{columns}
 \vspace{.15cm}\centering\caccent{IoU rises from 0.72 to 0.87, at a cost of 0.0082 s versus 5 s per object.}
 \end{frame}
 
-
-% 15
-\subsection{Occlusion-aware training}
-\begin{frame}{Partial scans}
+\begin{frame}[shrink=12]{V1. Partial scans}
 \begin{columns}[T,onlytextwidth]
 \column{.48\textwidth}
-\centering\safeincludegraphics[width=\linewidth,height=4.4cm,keepaspectratio]{assets/paper_partial_ase.png}
+\centering\includegraphics[width=\linewidth,height=4.4cm,keepaspectratio]{assets/paper_partial_ase.png}
 \src{Paper Fig. 6. Partial inputs and reconstructions from standard and robust SuperFlex.}
 \column{.50\textwidth}
 \vspace{.08cm}
@@ -426,11 +940,7 @@ Hungarian matching resolves the arbitrary ordering of the predicted primitives b
 \end{columns}
 \end{frame}
 
-
-% 16
-\section{Experimental evaluation}
-\subsection{Evaluation setup}
-\begin{frame}{Experimental protocol}
+\begin{frame}[shrink=12]{V1. Experimental protocol}
 \vspace{.11cm}
 \begin{columns}[T,onlytextwidth]
 \column{.49\textwidth}
@@ -455,10 +965,7 @@ Hungarian matching resolves the arbitrary ordering of the predicted primitives b
 \vspace{.25cm}\centering\caccent{Separate feed-forward inference from the much slower optional refinement.}
 \end{frame}
 
-
-% 17
-\subsection{Accuracy and ablations}
-\begin{frame}{Quantitative comparison for ShapeNet}
+\begin{frame}[shrink=12]{V1. Quantitative comparison for ShapeNet}
 \begin{center}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{lrrrr}
@@ -486,9 +993,7 @@ Tapering and bending raise IoU from 0.70 to 0.72 while preserving a compact repr
 \src{Paper Table 1, ShapeNet. Forward passes only; all numbers are paper-reported, not reproduced here.}
 \end{frame}
 
-
-% 18
-\begin{frame}{Which loss terms matter?}
+\begin{frame}[shrink=12]{V1. Which loss terms matter?}
 \vspace{.04cm}
 \begin{center}\renewcommand{\arraystretch}{1.22}
 \begin{tabular}{lrrrr}
@@ -510,9 +1015,7 @@ $\mathcal L_{\rm IoU}+\mathcal L_{\rm SDF}$ & 0.72 & \textbf{0.042} & 14\% & 5.8
 \src{Paper Table 4. Sparsity and existence are held fixed; the IoU score does not improve monotonically with every added term.}
 \end{frame}
 
-
-% 19
-\begin{frame}{Why keep deformation and test-time optimization?}
+\begin{frame}[shrink=12]{V1. Why keep deformation and test-time optimization?}
 \begin{columns}[T,onlytextwidth]
 \column{.49\textwidth}
 \centering\textbf{Deformation ablation (refined)}\par\vspace{.15cm}
@@ -537,13 +1040,10 @@ Runtime & \textbf{0.0082 s} & 5 s\\\bottomrule
 \vspace{.23cm}\centering\caccent{Refinement improves geometry, learned feed-forward inference preserves speed.}
 \end{frame}
 
-
-% 20
-\subsection{Partial point clouds}
-\begin{frame}[shrink=3]{Occluded objects}
+\begin{frame}[shrink=12]{V1. Occluded objects}
 \begin{columns}[T,onlytextwidth]
 \column{.51\textwidth}
-\centering\safeincludegraphics[width=\linewidth,height=4.6cm,keepaspectratio]{assets/paper_scannet.png}
+\centering\includegraphics[width=\linewidth,height=4.6cm,keepaspectratio]{assets/paper_scannet.png}
 \src{Paper Fig. 7: qualitative ScanNet++ scene reconstructions.}
 \column{.47\textwidth}
 \vspace{.2cm}
@@ -562,10 +1062,7 @@ The model completes unseen geometry through priors learned from high-quality ful
 \end{columns}
 \end{frame}
 
-
-% 21
-\section{Conclusions}
-\begin{frame}{Conclusions}
+\begin{frame}[shrink=12]{V1. Conclusions}
 \vspace{.12cm}
 {\large\bfseries SuperFlex brings geometric abstraction closer to accurate 3D reconstruction.}\par
 \vspace{.23cm}
@@ -577,11 +1074,8 @@ Beyond complete point clouds, the method extends this representation to partiall
 \vspace{.22cm}
 {\color{accent}\rule{\linewidth}{.55pt}}\par\vspace{.07cm}
 \end{frame}
-\appendix
 
-\section{Appendix}
-% Appendix 1
-\begin{frame}{Appendix A -- Exact $z$-axis deformation equations}
+\begin{frame}[shrink=12]{V1. Appendix A -- Exact $z$-axis deformation equations}
 \vspace{.1cm}
 \begin{equation*}
 T^{-1}(x,y,z)=\begin{pmatrix}\frac{x}{1+\tau_x z/s_z}\\[.2cm]\frac{y}{1+\tau_y z/s_z}\\ z\end{pmatrix}.
@@ -598,9 +1092,7 @@ r&=k_z^{-1}-\sqrt{z^2+(k_z^{-1}-A)^2}.
 \src{Paper Appendix A. Coordinate branches and $k=0$ limits need care; $\operatorname{atan2}$ makes the intended quadrant choice explicit.}
 \end{frame}
 
-
-% Appendix 2
-\begin{frame}{Appendix B -- On the limits of radial distance}
+\begin{frame}[shrink=12]{V1. Appendix B -- On the limits of radial distance}
 \vspace{.13cm}
 \begin{itemize}\setlength\itemsep{.4em}
 \item A rigid superellipsoid satisfies $q(\lambda x)=\lambda^{2/\epsilon_1}q(x)$.
@@ -608,13 +1100,11 @@ r&=k_z^{-1}-\sqrt{z^2+(k_z^{-1}-A)^2}.
 \item Not the Euclidean SDF because nearest surface point need not lie on the center ray.
 \item With nonlinear tapering/bending, $q(D^{-1}(\lambda x))$ generally is not homogeneous; substitution into the same closed form is a surrogate even for the radial ray intersection.
 \end{itemize}
-\begin{center}\safeincludegraphics[width=.67\linewidth,height=2.5cm,keepaspectratio]{assets/demo_radial.png}\end{center}
+\begin{center}\includegraphics[width=.67\linewidth,height=2.5cm,keepaspectratio]{assets/demo_radial.png}\end{center}
 \src{Paper Eq. (3) describes this as radial distance. Geometric qualification follows from the lack of homogeneity after deformation.}
 \end{frame}
 
-
-% Appendix 4
-\begin{frame}{Appendix C -- Matching and occlusion loss}
+\begin{frame}[shrink=12]{V1. Appendix C -- Matching and occlusion loss}
 \vspace{.05cm}
 \begin{equation*}
 \mathcal L_{\rm geom}=\sum_{p\in\mathrm{matched\ active}}\operatorname{CD}\!\left(\mathcal S(\hat\Theta_p),\mathcal S(\Theta_p)\right).
@@ -630,9 +1120,7 @@ r&=k_z^{-1}-\sqrt{z^2+(k_z^{-1}-A)^2}.
 \src{Paper Sec. 4.3 and Eq. (12).}
 \end{frame}
 
-
-% Appendix 6
-\begin{frame}{Appendix D -- Implementation details}
+\begin{frame}[shrink=12]{V1. Appendix D -- Implementation details}
 \begin{columns}[T,onlytextwidth]
 \column{.51\textwidth}
 \begin{block}{Training choices}
@@ -655,10 +1143,8 @@ IoU temperature & $10^{-3}$\\
 \end{columns}
 \end{frame}
 
-
-% Appendix 7
-\begin{frame}{Appendix E -- From a single image to 3D primitives}
-\begin{center}\safeincludegraphics[width=.83\linewidth,height=3.5cm,keepaspectratio]{assets/paper_rgb_pipeline.png}\end{center}
+\begin{frame}[shrink=12]{V1. Appendix E -- From a single image to 3D primitives}
+\begin{center}\includegraphics[width=.83\linewidth,height=3.5cm,keepaspectratio]{assets/paper_rgb_pipeline.png}\end{center}
 \begin{itemize}\setlength\itemsep{.35em}
 \item SAM 3 masks instances in the original RGB image.
 \item MoGE produces partial 3D point maps from a single view.
@@ -667,9 +1153,7 @@ IoU temperature & $10^{-3}$\\
 \src{Paper supplementary Fig. 13. This is an application, not the core inference pipeline or an additional benchmark result.}
 \end{frame}
 
-
-% References
-\begin{frame}{References and resources}
+\begin{frame}[shrink=12]{V1. References and resources}
 \begin{itemize}\setlength\itemsep{.65em}
 \item Tavernini et al., \textit{SuperFlex: Deformable Superquadrics for Point Cloud Decomposition}, ECCV 2026, arXiv:2607.01015.
 \item Fedele et al., \textit{SuperDec: 3D Scene Decomposition with Superquadric Primitives}, ICCV 2025.
@@ -680,6 +1164,5 @@ IoU temperature & $10^{-3}$\\
 \end{itemize}
 \src{All source-paper figures included for scholarly presentation and credited on their slides. Notebook illustrations are original.}
 \end{frame}
-
 
 \end{document}
