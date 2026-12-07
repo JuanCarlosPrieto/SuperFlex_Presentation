@@ -1,22 +1,56 @@
-# SuperFlex paper-presentation package
+# SuperFlex paper presentation
 
-A focused 20-minute Geometric Deep Learning presentation about **SuperFlex: Deformable Superquadrics for Point Cloud Decomposition** (ECCV 2026).
+Juan Carlos Prieto and Juan Pedro Maestrone
 
-## Compile
+A presentation for the MVA Geometry Processing and Geometric Deep Learning course.
 
-From this folder:
+- **Current presentation (v2)** · [PDF](SuperFlex_talk.pdf) · [Beamer source](SuperFlex_talk.tex)
+- **V1** at commit `0a7cdba` · [Beamer source](https://github.com/JuanCarlosPrieto/SuperFlex_Presentation/blob/0a7cdba916bf71ac22ea038da823003d9fea6c20/SuperFlex_talk.tex) · [PDF](https://github.com/JuanCarlosPrieto/SuperFlex_Presentation/blob/0a7cdba916bf71ac22ea038da823003d9fea6c20/SuperFlex_talk.pdf)
+
+The talk has 16 content slides, a closing slide, and an appendix for Q&A. Footer links connect main slides to related appendix slides and back.
+
+## Build with Tectonic
+
+From this directory:
 
 ```sh
-pdflatex -interaction=nonstopmode SuperFlex_talk.tex
-pdflatex -interaction=nonstopmode SuperFlex_talk.tex
+tectonic SuperFlex_talk.tex
 ```
 
-Requires a standard LaTeX installation with Beamer, TikZ and AMS math. Tested with `pdflatex` in the current container.
+Speaker notes are in the Beamer source. To build them as a separate PDF at `build/notes/texput.pdf`:
 
-## Run geometry demonstrations
+```sh
+mkdir -p build/notes
+printf '%s\n' '\def\SuperFlexNotes{}\input{SuperFlex_talk.tex}' | tectonic --outdir build/notes -
+```
 
-Install `numpy`, `scipy`, `matplotlib`, `nbformat`, `jupyter`/`ipykernel` if needed. Open `SuperFlex_geometry_notebook.ipynb` with Jupyter and run all cells from this folder. The notebook recreates `assets/demo_*.png`, which are embedded in the slides. It does not run the trained network.
+## Experiment provenance
 
-## Academic credits
+The figures in [assets/experiments](assets/experiments) come from experiment commit `67672ad95fcb362f7432c775ffe0748a605a42d0`. Our SSP runs used released checkpoints for inference. [Published figures][figures] · [Reviewer guide][review] · [Experiment report][report] · [Replay commands][replay]
 
-Paper: Gabriel Tavernini, Elisabetta Fedele, Tiago Novello, Leonidas Guibas, Marc Pollefeys and Francis Engelmann (ECCV 2026), <https://arxiv.org/abs/2607.01015>. Project: <https://superflex3d.github.io/>.
+| Slides | Figure files | Supporting source |
+| --- | --- | --- |
+| 11 | `lamp-baseline.png` | [Lamp run and upstream input][lamp] |
+| 13 | `chair-mesh-two-views.png` | [Reference-chair distances][chair] |
+| 14 | `img12-scene.png` | [RGB fits][rgb] |
+| 15 | `img12-chair-checkpoints.png` | [Paired photo-chair measurements][checkpoints] |
+| Q&A, lamp filtering | `img09-lamp-filter.png` | [Sampling and filtering controls][controls] |
+| Q&A, kettle views | `kettle-two-views.png` | [RGB fits][rgb] |
+
+## Geometry demonstrations and paper credits
+
+Open [SuperFlex_geometry_notebook.ipynb](SuperFlex_geometry_notebook.ipynb) in Jupyter and run all cells from this folder to recreate `assets/demo_*.png`. The notebook uses NumPy, SciPy, Matplotlib, and nbformat.
+
+Gabriel Tavernini, Elisabetta Fedele, Tiago Novello, Leonidas Guibas, Marc Pollefeys, and Francis Engelmann, *SuperFlex: Deformable Superquadrics for Point Cloud Decomposition*, ECCV 2026. Paper figures 1, 4, 6, 7, and 13 were re-exported with their labels intact. [Paper][paper] · [Project page][project]
+
+[figures]: https://github.com/jpmaestrone/mva-gpgdl-superflex/tree/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/experiments/figures
+[review]: https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/review-guide.md
+[report]: https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/experiments/README.md
+[replay]: https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/experiments/ssp/README.md
+[lamp]: https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/experiments/lamp-baseline.md
+[chair]: https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/experiments/data/chair-mesh-control.tsv
+[rgb]: https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/experiments/data/rgb-fits.tsv
+[checkpoints]: https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/experiments/data/chair-checkpoints.tsv
+[controls]: https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/experiments/data/controls.tsv
+[paper]: https://arxiv.org/abs/2607.01015v1
+[project]: https://superflex3d.github.io/
