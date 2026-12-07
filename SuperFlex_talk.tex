@@ -433,6 +433,28 @@ q(\mathbf x;\Theta)=q_{\rm can}\!\left(
 \note{If asked about invertibility, the taper denominators must stay away from zero and a bend uses its local inverse branch. Zero curvature gives the identity.}
 \end{frame}
 
+\begin{frame}[shrink=12]{Nineteen parameters, one implicit field}
+\vspace{.09cm}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+Pose & Scale & Shape & Taper & Bend & \textbf{Total}\\
+$(\mathbf t,R)$ & $\mathbf s$ & $(\epsilon_1,\epsilon_2)$ & $(\tau_x,\tau_y)$ & $\bm\beta=(k_a,\alpha_a)_{a=x,y,z}$ & \\
+$3+3$ & $3$ & $2$ & $2$ & $6$ & \textbf{19} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{.24cm}
+\begin{equation*}
+\boxed{q(\mathbf x;\Theta)=q_{\rm can}\!\left(
+\underbrace{T^{-1}\circ B_y^{-1}\circ B_x^{-1}\circ B_z^{-1}}_{\text{undo deformations}}\bigl(R^\top(\mathbf x-\mathbf t)\bigr);\mathbf s,\bm\epsilon\right)}
+\end{equation*}
+\begin{itemize}\setlength\itemsep{.32em}
+\item Evaluating a world-space point requires undoing its pose and geometric deformations.
+\item On the surface $q(\mathbf x;\Theta)=1$; inside $q<1$ (in the valid invertible regime).
+\end{itemize}
+\end{frame}
+
 \begin{frame}{B. The radial distance proxy}
 \begin{columns}[c,onlytextwidth]
 \column{.52\textwidth}
@@ -450,6 +472,24 @@ Tapering and bending generally break homogeneity. The same formula then serves a
 \end{columns}
 \src{Paper Eq.~(3).}
 \note{The rigid formula is exact along the centre ray. Euclidean signed distance uses the nearest point in any direction.}
+\end{frame}
+
+\begin{frame}[shrink=12]{Why Chamfer distance alone is insufficient}
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\centering\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{assets/paper_qualitative_shapenet.png}
+\src{Paper Fig. 4. SuperDec compared with rigid and deformable SuperFlex.}
+\column{.45\textwidth}
+\begin{block}{Chamfer distance}
+Chamfer distance aligns samples on the observed and predicted surfaces, without directly comparing the volumes of their unions.
+\end{block}
+\begin{itemize}\setlength\itemsep{.52em}
+\item Shape boundaries can become overly rounded.
+\item Adjacent primitives can leave gaps.
+\item Global volume and local surface accuracy are not jointly constrained.
+\end{itemize}
+\vspace{.13cm}\centering\caccent{The proposed loss combines global occupancy and local surface alignment.}
+\end{columns}
 \end{frame}
 
 \begin{frame}{C. Soft occupancy and the surface penalty}
@@ -541,6 +581,32 @@ The surface term lowers Chamfer $L_2$. The overlap term further reduces redundan
 \src{Paper Table~4. Sparsity and existence losses are fixed. $L_2$ is reported at the paper's scale.}
 \end{frame}
 
+\begin{frame}[shrink=12]{Deformation and test-time optimization}
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\centering\textbf{Deformation ablation (refined)}\par\vspace{.15cm}
+\begin{tabular}{lcc}
+\toprule
+Taper/Bend & IoU & $L_2$\\\midrule
+Neither & 0.81 & 0.041\\
+Taper only & 0.83 & 0.038\\
+Bend only & 0.84 & 0.037\\
+\rowcolor{pale}Both & \textbf{0.85} & \textbf{0.036}\\\bottomrule
+\end{tabular}
+\column{.49\textwidth}
+\centering\textbf{Test-time optimization}\par\vspace{.15cm}
+\begin{tabular}{lcc}
+\toprule
+ & No TTO & With TTO\\\midrule
+IoU & 0.72 & \textbf{0.87}\\
+F-score & 0.37 & \textbf{0.49}\\
+Runtime & \textbf{0.0082 s} & 5 s\\\bottomrule
+\end{tabular}
+\end{columns}
+\vspace{.23cm}\centering\caccent{Refinement improves geometry, learned feed-forward inference preserves speed.}
+\src{Paper Tables 2 and 5.}
+\end{frame}
+
 \begin{frame}{F. Optional ShapeNet refinement}
 \begin{columns}[c,onlytextwidth]
 \column{.54\textwidth}
@@ -563,6 +629,31 @@ Time per object & 0.0082\,s & 5\,s\\
 \end{tabular}
 \end{columns}
 \src{Paper Table~2 and \S5.2. The authors report 1,000 Adam iterations per object.}
+\end{frame}
+
+\begin{frame}[shrink=12]{Experimental protocol}
+\vspace{.11cm}
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\begin{block}{Object-level evaluation on ShapeNet}
+\begin{itemize}\setlength\itemsep{.35em}
+\item 13 object categories.
+\item 4096 sampled points/object.
+\item 16 maximum primitive queries.
+\item 1000 training epochs.
+\item 4 $\times$ NVIDIA GH200 GPUs reported for training.
+\end{itemize}
+\end{block}
+\column{.49\textwidth}
+\begin{block}{Partial observations}
+\begin{itemize}\setlength\itemsep{.35em}
+\item ASE provides partial observations with complete geometry for quantitative evaluation.
+\item ScanNet++ supplies real-world scenes for qualitative evaluation.
+\item Metrics include IoU, F-score, Chamfer L1/L2, primitive count and runtime.
+\end{itemize}
+\end{block}
+\end{columns}
+\vspace{.25cm}\centering\caccent{Separate feed-forward inference from the much slower optional refinement.}
 \end{frame}
 
 \begin{frame}{G. Partial inputs in ASE}
