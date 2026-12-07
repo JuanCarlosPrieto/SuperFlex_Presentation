@@ -24,6 +24,34 @@ mkdir -p build/notes
 printf '%s\n' '\def\SuperFlexNotes{}\input{SuperFlex_talk.tex}' | tectonic --outdir build/notes -
 ```
 
+## Present with Pympress
+
+Edit each slide’s speaking cues and Q&A in its `\note{...}` in the Beamer source. Install [Pympress](https://pympress.github.io/README.html) and set up `pypdf` once:
+
+```sh
+brew install pympress
+mkdir -p build/presenter
+python3 -m venv build/presenter/venv
+build/presenter/venv/bin/pip install pypdf
+```
+
+From this directory, rebuild the presenter PDF after editing the slides or notes:
+
+```sh
+mkdir -p build/presenter/notes
+tectonic --outdir build/presenter SuperFlex_talk.tex
+printf '%s\n' '\def\SuperFlexNotes{}\input{SuperFlex_talk.tex}' | tectonic --outdir build/presenter/notes -
+build/presenter/venv/bin/python build_presenter.py
+```
+
+Open the presenter view:
+
+```sh
+"$(brew --prefix pympress)/libexec/bin/python" present.py --notes=after -t 20 build/presenter/SuperFlex_presenter.pdf
+```
+
+Extend your desktop to a second display. Use the arrow keys to advance and press `S` to swap screens. The presenter view shows your notes, current and next slides, and timer. Rebuild the presenter PDF after changing the slides or notes. The launcher keeps this layout separate from your usual Pympress layout.
+
 ## Experiment provenance
 
 The figures in [assets/experiments](assets/experiments) come from experiment commit `67672ad95fcb362f7432c775ffe0748a605a42d0`. Our SSP runs used released checkpoints for inference. [Published figures][figures] · [Reviewer guide][review] · [Experiment report][report] · [Replay commands][replay]
