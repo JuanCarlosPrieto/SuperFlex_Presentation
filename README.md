@@ -1,21 +1,23 @@
 # SuperFlex paper presentation
 
-Juan Carlos Prietto and Juan Pedro Maestrone, MVA Geometry Processing and Geometric Deep Learning.
+Juan Carlos Prieto and Juan Pedro Maestrone
 
-- **V2** · [Beamer source](SuperFlex_talk.tex) · [PDF](SuperFlex_talk.pdf)
-- **Frozen v1** at `0a7cdba916bf71ac22ea038da823003d9fea6c20` · [Beamer source](https://github.com/JuanCarlosPrieto/SuperFlex_Presentation/blob/0a7cdba916bf71ac22ea038da823003d9fea6c20/SuperFlex_talk.tex) · [PDF](https://github.com/JuanCarlosPrieto/SuperFlex_Presentation/blob/0a7cdba916bf71ac22ea038da823003d9fea6c20/SuperFlex_talk.pdf)
+A presentation for the MVA Geometry Processing and Geometric Deep Learning course.
 
-V2 has 16 timed main slides for 19 minutes of rehearsal, a closing slide for questions, and backup slides for the 10-minute Q&A. Footer links open relevant appendix slides, where a return link leads back to the associated main slide. The frozen v1 remains available through the links above.
+- **Current presentation (v2)** · [PDF](SuperFlex_talk.pdf) · [Beamer source](SuperFlex_talk.tex)
+- **V1** at commit `0a7cdba` · [Beamer source](https://github.com/JuanCarlosPrieto/SuperFlex_Presentation/blob/0a7cdba916bf71ac22ea038da823003d9fea6c20/SuperFlex_talk.tex) · [PDF](https://github.com/JuanCarlosPrieto/SuperFlex_Presentation/blob/0a7cdba916bf71ac22ea038da823003d9fea6c20/SuperFlex_talk.pdf)
+
+The talk has 16 content slides, a closing slide, and an appendix for Q&A. Footer links connect main slides to related appendix slides and back.
 
 ## Build with Tectonic
 
-Run from the repository root.
+From this directory:
 
 ```sh
 tectonic SuperFlex_talk.tex
 ```
 
-The slide assets are included in the repository. Speaker notes live in the Beamer source. To render a separate notes PDF, run the following and open `build/notes/texput.pdf`.
+Speaker notes are in the Beamer source. To build them as a separate PDF at `build/notes/texput.pdf`:
 
 ```sh
 mkdir -p build/notes
@@ -24,7 +26,7 @@ printf '%s\n' '\def\SuperFlexNotes{}\input{SuperFlex_talk.tex}' | tectonic --out
 
 ## Experiment provenance
 
-The six PNGs in [assets/experiments](assets/experiments) are byte-for-byte copies of the published figures at experiment commit `67672ad95fcb362f7432c775ffe0748a605a42d0`. Our SSP runs used the released checkpoints for inference. [Published figures][figures] · [Reviewer guide][review] · [Experiment report][report] · [Replay commands][replay]
+The figures in [assets/experiments](assets/experiments) come from experiment commit `67672ad95fcb362f7432c775ffe0748a605a42d0`. Our SSP runs used released checkpoints for inference. [Published figures][figures] · [Reviewer guide][review] · [Experiment report][report] · [Replay commands][replay]
 
 | Slides | Figure files | Supporting source |
 | --- | --- | --- |
@@ -39,7 +41,7 @@ The six PNGs in [assets/experiments](assets/experiments) are byte-for-byte copie
 
 Open [SuperFlex_geometry_notebook.ipynb](SuperFlex_geometry_notebook.ipynb) in Jupyter and run all cells from this folder to recreate `assets/demo_*.png`. The notebook uses NumPy, SciPy, Matplotlib, and nbformat.
 
-Gabriel Tavernini, Elisabetta Fedele, Tiago Novello, Leonidas Guibas, Marc Pollefeys, and Francis Engelmann, *SuperFlex: Deformable Superquadrics for Point Cloud Decomposition*, ECCV 2026. Figures 1, 4, 6, 7, and 13 were re-exported from the local paper PDF so the diagrams retain their labels and each slide can carry its own caption. [Paper][paper] · [Project page][project]
+Gabriel Tavernini, Elisabetta Fedele, Tiago Novello, Leonidas Guibas, Marc Pollefeys, and Francis Engelmann, *SuperFlex: Deformable Superquadrics for Point Cloud Decomposition*, ECCV 2026. Paper figures 1, 4, 6, 7, and 13 were re-exported with their labels intact. [Paper][paper] · [Project page][project]
 
 [figures]: https://github.com/jpmaestrone/mva-gpgdl-superflex/tree/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/experiments/figures
 [review]: https://github.com/jpmaestrone/mva-gpgdl-superflex/blob/67672ad95fcb362f7432c775ffe0748a605a42d0/docs/review-guide.md
