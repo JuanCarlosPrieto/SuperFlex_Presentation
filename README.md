@@ -5,7 +5,7 @@ Juan Carlos Prietto and Juan Pedro Maestrone, MVA Geometry Processing and Geomet
 - **V2** · [Beamer source](SuperFlex_talk.tex) · [PDF](SuperFlex_talk.pdf)
 - **Frozen v1** at `0a7cdba916bf71ac22ea038da823003d9fea6c20` · [Beamer source](https://github.com/JuanCarlosPrieto/SuperFlex_Presentation/blob/0a7cdba916bf71ac22ea038da823003d9fea6c20/SuperFlex_talk.tex) · [PDF](https://github.com/JuanCarlosPrieto/SuperFlex_Presentation/blob/0a7cdba916bf71ac22ea038da823003d9fea6c20/SuperFlex_talk.pdf)
 
-V2 has 15 main slides for 19 minutes of rehearsal, a minute of buffer in the 20-minute presentation slot, backup slides for the 10-minute Q&A, and the full set of v1 slides at the end for review. The v1 contents slide remains available there.
+V2 has 16 main slides for 19 minutes of rehearsal and backup slides for the 10-minute Q&A. Footer links open relevant appendix slides, where a return link leads back to the associated main slide. The frozen v1 remains available through the links above.
 
 ## Build with Tectonic
 
@@ -28,12 +28,12 @@ The six PNGs in [assets/experiments](assets/experiments) are byte-for-byte copie
 
 | Slides | Figure files | Supporting source |
 | --- | --- | --- |
-| 10 | `lamp-baseline.png` | [Lamp run and upstream input][lamp] |
-| 12 | `chair-mesh-two-views.png` | [Reference-chair distances][chair] |
-| 13 | `img12-scene.png` | [RGB fits][rgb] |
-| 14 | `img12-chair-checkpoints.png` | [Paired photo-chair measurements][checkpoints] |
-| Q&A I | `img09-lamp-filter.png` | [Sampling and filtering controls][controls] |
-| Q&A J | `kettle-two-views.png` | [RGB fits][rgb] |
+| 11 | `lamp-baseline.png` | [Lamp run and upstream input][lamp] |
+| 13 | `chair-mesh-two-views.png` | [Reference-chair distances][chair] |
+| 14 | `img12-scene.png` | [RGB fits][rgb] |
+| 15 | `img12-chair-checkpoints.png` | [Paired photo-chair measurements][checkpoints] |
+| Q&A, lamp filtering | `img09-lamp-filter.png` | [Sampling and filtering controls][controls] |
+| Q&A, kettle views | `kettle-two-views.png` | [RGB fits][rgb] |
 
 ## Geometry demonstrations and paper credits
 
